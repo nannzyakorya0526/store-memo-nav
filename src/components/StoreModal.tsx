@@ -15,59 +15,42 @@ export const StoreModal: React.FC<StoreModalProps> = ({
   editingStore,
 }) => {
   const [name, setName] = useState('');
-  const [area, setArea] = useState('');
   const [address, setAddress] = useState('');
-  const [storeMapUrl, setStoreMapUrl] = useState('');
-  const [parkingMapUrl, setParkingMapUrl] = useState('');
-  const [drivingMinutes, setDrivingMinutes] = useState(20);
-  const [timeMemos, setTimeMemos] = useState('');
-  const [parkingNotes, setParkingNotes] = useState('');
-  const [isFavorite, setIsFavorite] = useState(false);
 
   useEffect(() => {
-    if (editingStore) {
-      setName(editingStore.name);
-      setArea(editingStore.area);
-      setAddress(editingStore.address);
-      setStoreMapUrl(editingStore.storeMapUrl);
-      setParkingMapUrl(editingStore.parkingMapUrl || '');
-      setDrivingMinutes(editingStore.drivingMinutes);
-      setTimeMemos(editingStore.timeMemos);
-      setParkingNotes(editingStore.parkingNotes);
-      setIsFavorite(editingStore.isFavorite);
-    } else {
-      setName('');
-      setArea('');
-      setAddress('');
-      setStoreMapUrl('');
-      setParkingMapUrl('');
-      setDrivingMinutes(20);
-      setTimeMemos('');
-      setParkingNotes('');
-      setIsFavorite(false);
-    }
+    setName(editingStore?.name ?? '');
+    setAddress(editingStore?.address ?? '');
   }, [editingStore, isOpen]);
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
+    const trimmedName = name.trim();
+    const trimmedAddress = address.trim();
+
+    if (!trimmedName) {
       alert('店舗名を入力してください。');
+      return;
+    }
+    if (!trimmedAddress) {
+      alert('住所を入力してください。');
       return;
     }
 
     onSave({
-      id: editingStore ? editingStore.id : undefined,
-      name,
-      area,
-      address,
-      storeMapUrl: storeMapUrl || `https://maps.google.com/?q=${encodeURIComponent(name + ' ' + address)}`,
-      parkingMapUrl: parkingMapUrl.trim() ? parkingMapUrl : undefined,
-      drivingMinutes: Number(drivingMinutes) || 0,
-      timeMemos,
-      parkingNotes,
-      isFavorite,
+      id: editingStore?.id,
+      name: trimmedName,
+      // 入力画面では聞かない項目は、編集時は今の値をそのまま残し、
+      // 新規登録時は初期値を使う。
+      area: editingStore?.area ?? '',
+      address: trimmedAddress,
+      storeMapUrl: `https://maps.google.com/?q=${encodeURIComponent(trimmedName + ' ' + trimmedAddress)}`,
+      parkingMapUrl: editingStore?.parkingMapUrl,
+      drivingMinutes: editingStore?.drivingMinutes ?? 20,
+      timeMemos: editingStore?.timeMemos ?? '',
+      parkingNotes: editingStore?.parkingNotes ?? '',
+      isFavorite: editingStore?.isFavorite ?? false,
     });
     onClose();
   };
@@ -115,7 +98,6 @@ export const StoreModal: React.FC<StoreModalProps> = ({
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Store Name */}
           <div>
             <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>
               店舗名 <span style={{ color: '#f87171' }}>*</span>
@@ -130,27 +112,13 @@ export const StoreModal: React.FC<StoreModalProps> = ({
             />
           </div>
 
-          {/* Area / Tag */}
           <div>
             <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-              エリア／タグ
+              住所 <span style={{ color: '#f87171' }}>*</span>
             </label>
             <input
               type="text"
-              placeholder="例: 銀座・有楽町 / カフェ"
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-              style={inputStyle}
-            />
-          </div>
-
-          {/* Address */}
-          <div>
-            <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-              住所
-            </label>
-            <input
-              type="text"
+              required
               placeholder="例: 東京都中央区銀座6-10-1"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
@@ -158,92 +126,6 @@ export const StoreModal: React.FC<StoreModalProps> = ({
             />
           </div>
 
-          {/* Store Google Maps URL */}
-          <div>
-            <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-              店舗のGoogleマップURL
-            </label>
-            <input
-              type="url"
-              placeholder="https://maps.google.com/..."
-              value={storeMapUrl}
-              onChange={(e) => setStoreMapUrl(e.target.value)}
-              style={inputStyle}
-            />
-          </div>
-
-          {/* Parking Entrance Google Maps URL */}
-          <div>
-            <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-              駐車場入口のGoogleマップURL（任意）
-            </label>
-            <input
-              type="url"
-              placeholder="https://maps.google.com/..."
-              value={parkingMapUrl}
-              onChange={(e) => setParkingMapUrl(e.target.value)}
-              style={inputStyle}
-            />
-          </div>
-
-          {/* Driving Minutes */}
-          <div>
-            <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-              車での基本所要時間（分）
-            </label>
-            <input
-              type="number"
-              min="0"
-              max="300"
-              value={drivingMinutes}
-              onChange={(e) => setDrivingMinutes(Number(e.target.value))}
-              style={inputStyle}
-            />
-          </div>
-
-          {/* Time Memos */}
-          <div>
-            <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-              時間帯別の目安メモ（平日朝・日中・土日など）
-            </label>
-            <textarea
-              rows={3}
-              placeholder="例: 平日日中はスムーズ。土日夕方は周辺混雑 (+15分)"
-              value={timeMemos}
-              onChange={(e) => setTimeMemos(e.target.value)}
-              style={{ ...inputStyle, resize: 'vertical' }}
-            />
-          </div>
-
-          {/* Parking Notes */}
-          <div>
-            <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-              駐車場・入庫時の注意点メモ
-            </label>
-            <textarea
-              rows={3}
-              placeholder="例: 機械式車高制限1.55mまで。裏手エントランスから入庫"
-              value={parkingNotes}
-              onChange={(e) => setParkingNotes(e.target.value)}
-              style={{ ...inputStyle, resize: 'vertical' }}
-            />
-          </div>
-
-          {/* Favorite Toggle */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-            <input
-              type="checkbox"
-              id="isFavorite"
-              checked={isFavorite}
-              onChange={(e) => setIsFavorite(e.target.checked)}
-              style={{ width: '18px', height: '18px', accentColor: '#d4af37', cursor: 'pointer' }}
-            />
-            <label htmlFor="isFavorite" style={{ fontSize: '13px', cursor: 'pointer', color: 'var(--text-primary)' }}>
-              ⭐ お気に入り（優先ピン留め）にする
-            </label>
-          </div>
-
-          {/* Action Buttons */}
           <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
             <button
               type="button"
